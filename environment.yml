@@ -1,0 +1,33 @@
+# Conda environment for the co-registration error budget project.
+# Create:   conda env create -f environment.yml
+# Activate: conda activate coregbudget
+# Then:     pip install -e .   (from the repo root)
+name: coregbudget
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - mne-base>=1.13      # core MNE without the heavy 3D GUI stack
+  - numpy
+  - scipy
+  - matplotlib
+  - pandas
+  - pyyaml
+  - pooch
+  - tqdm
+  - nibabel
+  - scikit-learn
+  - h5io
+  - pytest
+  - jupyterlab
+  - ipykernel
+  - nbclient
+  - nbformat
+  # 3D visualisation for mne.viz.plot_alignment (needed from S2 on)
+  - pyvista
+  - pyvistaqt
+  - trame
+  - trame-vtk
+  - trame-vuetify
+  - ipywidgets
+  - pip

@@ -1,0 +1,92 @@
+# Every parameter of the study lives here, with its value and its source.
+# Convention: SI units in code (m, rad, T) unless the key name says otherwise
+# (e.g. *_mm, *_deg, *_fT). "source: design" = a choice made in PROJECT_BRIEF,
+# not a literature value. Literature values are filled in S1; until then they
+# are null and marked TODO / [UNVERIFIED].
+
+project:
+  name: coregbudget
+  quick_mode: true          # S0-S4 development; set false for full sweeps (S5+)
+
+seeds:
+  master: 20261211          # source: design (date of S0); all RNGs derive from it
+  # per-experiment seeds are derived as master + offset (see coregbudget.config.rng)
+  offsets:
+    sources: 1
+    noise: 2
+    rigid: 3
+    sensorwise: 4
+    hfc: 5
+    seed_stability: [101, 102, 103]   # control 4
+
+paths:
+  data_dir: data            # MNE datasets go here (or set MNE_DATA env var)
+  results_dir: results
+  figures_dir: figures
+  reports_dir: reports
+  cache_dir: cache          # cached forward models (git-ignored)
+
+dataset:
+  name: ucl_opm_auditory    # source: mne.datasets.ucl_opm_auditory (Seymour et al. 2022)
+  subject: sub-002          # source: project brief
+
+geometry:
+  source_space_spacing: oct6        # source: project brief
+  truth_source_space_spacing: null  # denser grid / off-grid sources vs inverse crime; set in S2
+  squid_like_scalp_distance_mm: 20  # sensor-scalp distance of the SQUID-like array; "typically about 2 cm"
+                                    # (Iivanainen 2017 doi:10.1016/j.neuroimage.2016.12.048; Zetter 2019; Cao 2021)
+  squid_like_sensitivity_mm: 30     # sensitivity check; design choice, NOT cited
+  squid_noise_fT_sqrtHz: 3          # Elekta magnetometer, typical (Zetter 2018; Iivanainen 2017)
+  opm_noise_ref_fT_sqrtHz: 15       # QuSpin value used by Zetter 2018; reference only, real noise from data
+  shallow_depth_threshold_mm: 30    # shallow/deep split from inner skull (Zetter 2018)
+  min_sensor_scalp_mm: 2            # reject perturbed sensors closer than this (Zetter 2018)
+
+errors:                     # sweep ranges, source: project brief; anchored to measured errors in S1
+  rigid_translation_mm: {min: 0, max: 10, n_levels: 6}
+  rigid_rotation_deg:   {min: 0, max: 5,  n_levels: 6}
+  sensor_position_rms_mm:
+    tangential: {min: 0, max: 10, n_levels: 6}
+    normal:     {min: 0, max: 10, n_levels: 6}
+  sensor_orientation_rms_deg: {min: 0, max: 15, n_levels: 6}
+  measured_reference:       # reference lines for figures; full table in docs/S1_LITERATURE.md
+    rigid_translation_mm: [0.76, 0.86, 1.52, 1.30, 3.12]   # Cao 2021 Tables 3 & 6 (laser/Polhemus/SL phantom; SL/Polhemus human)
+    rigid_rotation_deg:   [0.23, 0.37, 1.10, 1.32, 1.39]   # Cao 2021 Tables 3 & 6
+    sensor_position_mm:   [2.6, 3.9, 2.9, 3.4, 2.5]        # Hill 2020 (flex, rigid); Hill 2025 (HALO, MC vs CAD); Pang 2022
+    sensor_orientation_deg: [0.94, 1.0, 1.6, 2.0]          # Hill 2020 (rigid, flex); Hill 2025 (max axis mean); Pang 2022
+    cape_deg_per_nT: 2.86                                  # Borna 2022, measured sensitive-axis rotation
+    sensor_depth_mm: null                                  # no measured value found [gap]
+  guideline_zetter2018: {position_rms_mm: 4, orientation_rms_deg: 10}
+
+repetitions:
+  quick: 5                  # source: design
+  full: 100                 # source: design; revisit after run-time estimate in S5
+
+sources:
+  n_whole_cortex_quick: 20  # source: design
+  n_whole_cortex_full: null # set in S5
+  auditory_label: transversetemporal   # aparc label for M100 sources; confirm in S2
+  dipole_moment_nAm: null   # estimate from dipole fit to the real M100 (S2/S7); no literature value used
+  snr: null                 # from the real M100 vs baseline (S2)
+
+noise:
+  covariance_from: baseline # real recording's pre-stimulus baseline; source: project brief
+  baseline_tmin_s: null     # set in S2 from the dataset's epochs
+  baseline_tmax_s: 0.0
+
+interference:               # H4
+  uniform_pT: null          # estimated from this dataset by HFC fit (S6); plausibility range below
+  plausible_range_pT: [10, 1000]  # Tierney 2021 Fig.1 ("few hundred pT" raw, "tens of pT" corrected);
+                                  # Seymour 2022 Figs 8A/17A (7-70 pT stationary, 1e2-1e3 pT moving, per 1 s)
+  gradient_pT_per_cm: null  # [UNVERIFIED] no literature value; estimate with compute_proj_hfc(order=2) (S6)
+  hfc_order_main: 1         # order 1 uses orientations only (Tierney 2021); order 2 also uses positions
+  hfc_order_secondary: 2
+
+inverse:
+  methods: [dipole, dspm]   # source: project brief; lcmv optional
+  dspm_snr: 3.0             # MNE convention lambda2 = 1/snr^2 for evoked data
+  loose: null               # set in S4
+  depth: null               # set in S4
+
+thresholds:
+  localisation_error_mm: null   # stated threshold for the budget; decide in S4/S5
+  control1_dipole_tol_mm: {noiseless: 1.0, real_noise: null}  # noiseless < 1 mm (passes on synthetic sphere, tests/test_simulate.py); noisy: report, set after S2 run

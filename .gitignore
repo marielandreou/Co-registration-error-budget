@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+build/
+dist/
+.venv/
+venv/
+
+# Data and caches (datasets are downloaded, never committed)
+data/*
+!data/.gitkeep
+cache/
+*.fif.gz.tmp
+
+# OS / editors
+.DS_Store
+.vscode/
+.idea/
