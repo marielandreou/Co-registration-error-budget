@@ -19,6 +19,8 @@ python -m ipykernel install --user --name coregbudget
 pytest -q                                   # data test is skipped until the download
 python scripts/download_data.py --label laptop   # downloads ucl_opm_auditory to ~/mne_data, writes results/env/sys_info_laptop.txt
 pytest -q                                   # now all tests should pass
+# if pytest fails loading a 'launch_testing' plugin (ROS on PYTHONPATH):
+# PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 pytest -q
 ```
 
 ## Layout
