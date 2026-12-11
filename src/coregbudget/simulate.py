@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 import hashlib
 from pathlib import Path
 
@@ -47,7 +48,7 @@ def simulate_dipole_evoked(pos, ori, amp_nAm, info, trans, bem, cov=None, nave=1
     # Projectors (e.g. HFC) present in info are applied to the simulated data, exactly as they
     # were applied to the real data. Mark them inactive so apply_proj() really projects.
     with sim_info._unlock():
-        sim_info["projs"] = [p.copy() for p in sim_info["projs"]]
+        sim_info["projs"] = [copy.deepcopy(p) for p in sim_info["projs"]]  # dict.copy() would drop the Projection type
         for p in sim_info["projs"]:
             p["active"] = False
     evokeds = []

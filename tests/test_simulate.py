@@ -57,3 +57,14 @@ def test_hfc_projector_is_applied_to_simulated_data():
     # projected data must be orthogonal to the homogeneous-field subspace span(N)
     resid = N.T @ evs[0].data[:, 0]
     assert np.linalg.norm(resid) < 1e-6 * np.linalg.norm(evs[0].data)
+
+
+def test_fit_with_hfc_projector_in_info():
+    """Regression test: simulated evokeds with projectors must still be fittable (Projection type kept)."""
+    info = make_info(60)
+    with info._unlock():
+        info["projs"] = mne.preprocessing.compute_proj_hfc(info, order=1, verbose="error")
+    evs = simulate_dipole_evoked(POS, ORI, 20.0, info, IDENT, SPHERE)
+    assert all(isinstance(p, mne.Projection) for p in evs[0].info["projs"])
+    pos, *_ = fit_dipoles(evs, _cov(info), SPHERE, IDENT)
+    assert np.all(np.linalg.norm(pos - POS, axis=1) < 2e-3)
