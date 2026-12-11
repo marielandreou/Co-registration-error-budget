@@ -27,3 +27,25 @@ inner skull) used to compute how a current source in the brain produces a field 
 **Forward model / lead field** [S0]. The matrix G that maps source currents to sensor measurements
 (B = G q). It depends on sensor geometry, head model and source space; co-registration errors enter
 the study as a mismatch between the true G and the G used for localisation.
+
+**Rigid vs sensor-wise error** [S1]. A *rigid* error moves or rotates the whole helmet relative to the
+head (every sensor by the same transform, e.g. a wrong `trans`). A *sensor-wise* error is independent
+for each sensor (slot tolerance, depth, tilt). Zetter et al. 2018 studied only sensor-wise errors.
+
+**RMS error** [S1]. Root-mean-square over sensors: sqrt(mean(e_i^2)). It is the standard way to state
+"how big" a random error is, e.g. "4 mm RMS position error".
+
+**Relative error (RE) and correlation (CC) of topographies** [S1]. Two forward-model metrics:
+RE = ||t_true - t_model|| / ||t_true|| measures any change (amplitude and shape), while CC measures
+only shape. Zetter et al. 2018 found that orientation errors change RE more than CC.
+
+**Homogeneous field correction (HFC)** [S1]. Models external interference as a spatially uniform
+field b, so each channel sees n_i . b (n_i = its sensitive axis). The projector M = I - N N^+ removes
+it. It needs the sensor *orientations* only, so a wrong orientation leaves a residual ~ |b| x angle.
+
+**Cross-axis projection error (CAPE)** [S1]. An OPM physics effect: a small static field along the
+laser axis rotates the effective sensitive axis (about 3 deg per nT, Borna et al. 2022). It is a
+physical source of sensor-wise orientation error that no ruler or scanner can see.
+
+**Break-even error** [S1]. The co-registration error at which the OPM array, with that error, localises
+exactly as well as the error-free SQUID-like array. Above it, the OPM advantage is lost.
