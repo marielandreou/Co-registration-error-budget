@@ -49,3 +49,18 @@ physical source of sensor-wise orientation error that no ruler or scanner can se
 
 **Break-even error** [S1]. The co-registration error at which the OPM array, with that error, localises
 exactly as well as the error-free SQUID-like array. Above it, the OPM advantage is lost.
+
+**Dipole fit (ECD)** [S2]. Finds the single current dipole (position, orientation, moment) whose
+forward field best matches the measured topography (least squares after noise whitening).
+Goodness of fit (GOF) is the fraction of explained variance.
+
+**Inverse crime** [S2]. Simulating and reconstructing with the same model (same grid, same forward,
+no noise), which makes a method look better than it is. We simulate at off-grid cortical vertices,
+add real noise, and keep simulation (true geometry) and fit (perturbed geometry) separate.
+
+**Noise covariance** [S2]. The channel-by-channel covariance of the pre-stimulus baseline. It is used
+to whiten data and forward model, so noisy channels count less; here it also generates realistic noise.
+
+**Silent radial source** [S2]. In a spherical conductor a radially oriented dipole produces no
+magnetic field outside, so MEG sees only the tangential part of the moment (checked in
+tests/test_simulate.py). In a realistic BEM this holds approximately.

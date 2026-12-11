@@ -89,4 +89,4 @@ inverse:
 
 thresholds:
   localisation_error_mm: null   # stated threshold for the budget; decide in S4/S5
-  control1_dipole_tol_mm: null  # zero-error dipole tolerance; decide in S2
+  control1_dipole_tol_mm: {noiseless: 1.0, real_noise: null}  # noiseless < 1 mm (passes on synthetic sphere, tests/test_simulate.py); noisy: report, set after S2 run
