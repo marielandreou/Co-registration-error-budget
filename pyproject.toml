@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "coregbudget"
+version = "0.0.1"
+description = "Co-registration error budget for OPM-MEG: simulation study with MNE-Python"
+requires-python = ">=3.10"
+dependencies = ["mne>=1.13", "numpy", "scipy", "matplotlib", "pandas", "pyyaml"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["data: needs the ucl_opm_auditory dataset on disk"]

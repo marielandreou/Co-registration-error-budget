@@ -1,0 +1,79 @@
+# Every parameter of the study lives here, with its value and its source.
+# Convention: SI units in code (m, rad, T) unless the key name says otherwise
+# (e.g. *_mm, *_deg, *_fT). "source: design" = a choice made in PROJECT_BRIEF,
+# not a literature value. Literature values are filled in S1; until then they
+# are null and marked TODO / [UNVERIFIED].
+
+project:
+  name: coregbudget
+  quick_mode: true          # S0-S4 development; set false for full sweeps (S5+)
+
+seeds:
+  master: 20261211          # source: design (date of S0); all RNGs derive from it
+  # per-experiment seeds are derived as master + offset (see coregbudget.config.rng)
+  offsets:
+    sources: 1
+    noise: 2
+    rigid: 3
+    sensorwise: 4
+    hfc: 5
+    seed_stability: [101, 102, 103]   # control 4
+
+paths:
+  data_dir: data            # MNE datasets go here (or set MNE_DATA env var)
+  results_dir: results
+  figures_dir: figures
+  reports_dir: reports
+  cache_dir: cache          # cached forward models (git-ignored)
+
+dataset:
+  name: ucl_opm_auditory    # source: mne.datasets.ucl_opm_auditory (Seymour et al. 2022)
+  subject: sub-002          # source: project brief
+
+geometry:
+  source_space_spacing: oct6        # source: project brief
+  truth_source_space_spacing: null  # denser grid / off-grid sources vs inverse crime; set in S2
+  squid_like_offset_mm: null        # TODO S1: cited SQUID sensor-scalp distance [UNVERIFIED]
+
+errors:                     # sweep ranges, source: project brief; anchored to measured errors in S1
+  rigid_translation_mm: {min: 0, max: 10, n_levels: 6}
+  rigid_rotation_deg:   {min: 0, max: 5,  n_levels: 6}
+  sensor_position_rms_mm:
+    tangential: {min: 0, max: 10, n_levels: 6}
+    normal:     {min: 0, max: 10, n_levels: 6}
+  sensor_orientation_rms_deg: {min: 0, max: 15, n_levels: 6}
+  measured_reference:       # TODO S1: measured co-registration errors with citations
+    rigid_translation_mm: null
+    rigid_rotation_deg: null
+    sensor_position_mm: null
+    sensor_orientation_deg: null
+
+repetitions:
+  quick: 5                  # source: design
+  full: 100                 # source: design; revisit after run-time estimate in S5
+
+sources:
+  n_whole_cortex_quick: 20  # source: design
+  n_whole_cortex_full: null # set in S5
+  auditory_label: transversetemporal   # aparc label for M100 sources; confirm in S2
+  dipole_moment_nAm: null   # TODO S1: realistic M100 dipole moment [UNVERIFIED]
+  snr: null                 # TODO S1/S2: realistic SNR
+
+noise:
+  covariance_from: baseline # real recording's pre-stimulus baseline; source: project brief
+  baseline_tmin_s: null     # set in S2 from the dataset's epochs
+  baseline_tmax_s: 0.0
+
+interference:               # H4, filled in S1/S6
+  uniform_fT: null          # TODO S1 [UNVERIFIED]
+  gradient_fT_per_cm: null  # TODO S1 [UNVERIFIED]
+
+inverse:
+  methods: [dipole, dspm]   # source: project brief; lcmv optional
+  dspm_snr: 3.0             # MNE convention lambda2 = 1/snr^2 for evoked data
+  loose: null               # set in S4
+  depth: null               # set in S4
+
+thresholds:
+  localisation_error_mm: null   # stated threshold for the budget; decide in S4/S5
+  control1_dipole_tol_mm: null  # zero-error dipole tolerance; decide in S2
